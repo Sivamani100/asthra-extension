@@ -1,0 +1,4 @@
+/* Basic styles for Sider-like elements if needed */
+#sider-floating-toolbar {
+    all: initial; /* Reset styles to prevent site interference */
+}

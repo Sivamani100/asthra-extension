@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASTHRA Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --bg: #f9fafb;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-secondary: #6b7280;
+            --border: #eef2f6;
+            --accent-red: #ff3b30;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #253341;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-icon {
+            cursor: pointer;
+            display: flex;
+            padding: 4px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-dot {
+            position: relative;
+        }
+
+        .menu-dot::after {
+            content: '';
+            position: absolute;
+            top: 0px;
+            right: 0px;
+            width: 7px;
+            height: 7px;
+            background: var(--accent-red);
+            border-radius: 50%;
+            border: 1.5px solid #253341;
+        }
+
+        /* Content Area */
+        .main-content {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .content-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            padding: 24px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .source-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fdfdfd;
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+            flex: 1;
+            margin-right: 40px;
+        }
+
+        .summary-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f9fafb;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .fusion-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #7c3aed;
+            margin-top: 12px;
+        }
+
+        .content-text h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 12px 0 8px 0;
+        }
+
+        .content-text p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+
+        .scroll-bottom {
+            position: absolute;
+            bottom: -20px;
+            right: 0;
+            background: white;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* Toolbar Below Card */
+        .action-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 4px;
+        }
+
+        .icons-left,
+        .icons-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: var(--text-secondary);
+        }
+
+        .icons-left svg,
+        .icons-right svg {
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .icons-left svg:hover,
+        .icons-right svg:hover {
+            background: #f3f4f6;
+            color: var(--text-main);
+        }
+
+        /* Bottom Control Panel */
+        .bottom-panel {
+            padding: 16px;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-box {
+            background: #fbfbfb;
+            border: 1px solid #eef2f6;
+            border-radius: 20px;
+            padding: 16px 16px 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        textarea {
+            width: 100%;
+            border: none;
+            outline: none !important;
+            box-shadow: none !important;
+            resize: none;
+            font-size: 15px;
+            background: transparent;
+            min-height: 48px;
+            color: var(--text-main);
+            padding: 8px 0;
+            line-height: 1.5;
+        }
+
+        textarea:focus {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        textarea::placeholder {
+            color: #9ca3af;
+        }
+
+        .input-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toggle-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #f3f4f6;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-toggle.active {
+            background: #fff;
+            color: var(--text-main);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .mic-btn {
+            color: #111827;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Sidebar Footer */
+        .footer-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 4px;
+        }
+
+        .promo-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .promo-count {
+            background: #ecfdf5;
+            color: #10b981;
+            padding: 3px 6px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .promo-text {
+            color: var(--primary);
+        }
+
+        .footer-utils {
+            display: flex;
+            gap: 12px;
+            color: #9ca3af;
+        }
+
+        .footer-utils svg {
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        .footer-utils svg:hover {
+            color: var(--text-secondary);
+        }
+
+        /* Feature Grid Overlay */
+        .feature-grid-overlay {
+            position: absolute;
+            top: 50px;
+            right: 16px;
+            width: 280px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            padding: 16px;
+            animation: siderPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes siderPopIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .feature-grid-overlay.active {
+            display: flex;
+        }
+
+        .grid-header {
+            display: flex;
+            justify-content: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+            color: #9ca3af;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .feature-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 4px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .feature-item:hover {
+            background: #f3f4f6;
+        }
+
+        .feature-item svg {
+            color: #6b7280;
+        }
+
+        .feature-item.active-feat svg {
+            color: #7c3aed;
+            background: #f5f3ff;
+            padding: 8px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+        }
+
+        .feature-item span {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            text-align: center;
+        }
+
+        .feature-item.active-feat span {
+            color: #7c3aed;
+        }
+
+        .grid-footer {
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-left-icons {
+            display: flex;
+            gap: 16px;
+            color: #9ca3af;
+        }
+
+        .profile-puck {
+            width: 28px;
+            height: 28px;
+            background: #65a30d;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .as-clickable {
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .as-clickable:hover {
+            opacity: 0.7;
+        }
+
+        .as-sidebar-act {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .as-sidebar-act:hover {
+            transform: scale(1.1);
+            color: var(--primary) !important;
+        }
+
+        /* Reference UI Overhaul */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 40px 24px;
+            gap: 20px;
+        }
+
+        .welcome-hi {
+            font-size: 48px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: -10px;
+        }
+
+        .welcome-sub {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.2;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .hero-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 14px;
+            background: #f9fafb;
+            border: 1px solid #f3f4f6;
+            border-radius: 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .hero-btn:hover {
+            background: #f3f4f6;
+            transform: translateY(-1px);
+        }
+
+        .top-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            margin-bottom: -8px;
+        }
+
+        .toolbar-left,
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #4b5563;
+        }
+
+        .sider-logo-drop {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #f3f4f6;
+            padding: 4px 8px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .sider-logo-drop svg {
+            color: #7c3aed;
+        }
+
+        .input-wrapper {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 24px;
+            margin: 16px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .input-wrapper textarea {
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 16px;
+            min-height: 24px;
+            width: 100%;
+        }
+
+        .input-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pill-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #f9fafb;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+        }
+
+        .pill-btn.active {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .mic-btn-ref {
+            color: #111827;
+            cursor: pointer;
+        }
+
+        .pro-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-top: 1px solid #f3f4f6;
+            background: #fff;
+        }
+
+        .credit-pill-ref {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #f9fafb;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .upgrade-text-ref {
+            font-size: 13px;
+            font-weight: 700;
+            color: #7c3aed;
+        }
+
+        .footer-right-ref {
+            display: flex;
+            gap: 14px;
+            color: #9ca3af;
+        }
+
+        /* Pro Message Styles */
+        .user-bubble {
+            align-self: flex-end;
+            background: #7c3aed;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 20px 20px 4px 20px;
+            max-width: 85%;
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.6;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.1);
+            word-wrap: break-word;
+            margin-bottom: 8px;
+        }
+
+        .ai-message-card {
+            align-self: flex-start;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #374151;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            width: 100%;
+            margin-bottom: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .ai-message-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .ai-message-card h2,
+        .ai-message-card h3 {
+            margin-top: 16px;
+            margin-bottom: 10px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-message-card b {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .ai-message-card code {
+            background: #f1f5f9;
+            color: #ef4444;
+            padding: 3px 6px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 13px;
+        }
+
+        .ai-message-card pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 12px;
+            margin: 16px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .ai-message-card pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .ai-message-card ul,
+        .ai-message-card ol {
+            margin: 12px 0 12px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ai-message-card li {
+            position: relative;
+        }
+
+        .ai-message-card a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1.5px solid rgba(124, 58, 237, 0.1);
+            transition: all 0.2s;
+        }
+
+        .ai-message-card a:hover {
+            border-bottom-color: var(--primary);
+            background: rgba(124, 58, 237, 0.05);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="sidebar-header" style="background: transparent; color: #111827; padding: 16px 24px;">
+        <div class="header-left">
+        </div>
+        <div class="header-right">
+            <div class="btn-icon menu-dot" id="main-menu-btn" title="All Features Menu" style="color: #4b5563;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Grid Overlay -->
+    <div class="feature-grid-overlay" id="feature-grid">
+        <div class="grid-header" style="justify-content: space-between;">
+            <div>All Tools</div>
+            <div class="profile-puck">M</div>
+        </div>
+        <div class="grid-container">
+            <div class="feature-item" data-action="Grammar">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                <span>Grammar</span>
+            </div>
+            <div class="feature-item" data-action="Translate">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 8l6 6"></path>
+                    <path d="M4 14l6-6"></path>
+                    <path d="M2 5h12M7 2v6"></path>
+                    <path d="M22 22l-5-10-5 10M14 18h6"></path>
+                </svg>
+                <span>Translate</span>
+            </div>
+            <div class="feature-item" data-action="Write">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span>Write</span>
+            </div>
+            <div class="feature-item" data-action="OCR">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <path d="M7 8h10M7 12h10M7 16h10"></path>
+                </svg>
+                <span>OCR</span>
+            </div>
+            <div class="feature-item" data-action="Ask">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"></path>
+                </svg>
+                <span>Ask</span>
+            </div>
+            <div class="feature-item" data-action="Painter">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                </svg>
+                <span>Painter</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" style="padding: 0;">
+        <div id="welcome-screen" class="welcome-screen">
+            <h1 class="welcome-hi">Hi,</h1>
+            <h2 class="welcome-sub">How can I assist you today?</h2>
+
+            <div class="hero-grid">
+                <div class="hero-btn" data-action="Full Screen Chat">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="9" y1="3" x2="9" y2="21"></line>
+                    </svg>
+                    Full Screen Chat
+                </div>
+                <div class="hero-btn" data-action="Search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="8"></circle>
+                        <line x1="12" y1="12" x2="16" y2="16"></line>
+                        <line x1="12" y1="12" x2="8" y2="8"></line>
+                        <line x1="12" y1="12" x2="16" y2="8"></line>
+                        <line x1="12" y1="12" x2="8" y2="16"></line>
+                    </svg>
+                    Deep Research
+                </div>
+                <div class="hero-btn" data-action="Summarize">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="4" y1="6" x2="20" y2="6"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="18" x2="20" y2="18"></line>
+                    </svg>
+                    My Highlights
+                </div>
+                <div class="hero-btn" data-action="AI Slides">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="12" rx="2" ry="2"></rect>
+                        <line x1="2" y1="20" x2="22" y2="20"></line>
+                        <path d="M12 16v4"></path>
+                    </svg>
+                    AI Slides
+                </div>
+            </div>
+        </div>
+
+        <div class="content-text" id="ai-response-area"
+            style="display: none; flex-direction: column; gap: 16px; padding: 16px;">
+        </div>
+
+        <div class="scroll-bottom as-clickable" style="bottom: 20px; right: 20px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.5">
+                <path d="M7 13l5 5 5-5M7 6l5 5 5-5"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Bottom Command Center -->
+    <div class="bottom-section" style="background: #fff; display: flex; flex-direction: column;">
+        <div class="top-toolbar">
+            <div class="toolbar-left">
+                <div class="sider-logo-drop" style="position: relative;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                    </svg>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                    <select id="sidebar-model-select"
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;"></select>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    class="as-sidebar-act" data-prompt="Polish this text:">
+                    <path
+                        d="M3 6l3 18h12l3-18h-18zm19-4h-1.7c-.1-.9-.9-1.6-1.8-1.6h-5c-.9 0-1.7.7-1.8 1.6h-1.7v4h12v-4z">
+                    </path>
+                </svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    class="as-sidebar-act" data-prompt="Link context:">
+                    <path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    class="as-sidebar-act" data-prompt="Explain this passage:">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path>
+                </svg>
+            </div>
+            <div class="toolbar-right">
+                <div style="position: relative; cursor: pointer;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                        </path>
+                    </svg>
+                    <div
+                        style="position: absolute; top: -2px; right: -2px; width: 6px; height: 6px; background: #ff3b30; border-radius: 50%; border: 1px solid #fff;">
+                    </div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    id="sidebar-history-btn" style="cursor: pointer;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.5"
+                    id="sidebar-new-btn" style="cursor: pointer;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+            </div>
+        </div>
+
+        <div class="input-wrapper">
+            <textarea id="chat-input" placeholder="Ask anything, @ models, / prompts"></textarea>
+            <div class="input-footer">
+                <div class="toggle-pills">
+                    <div class="pill-btn" id="think-toggle">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                        </svg>
+                        Think
+                    </div>
+                    <div class="pill-btn" id="research-toggle">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        Deep Research
+                    </div>
+                </div>
+                <div class="mic-btn-ref" id="sidebar-mic">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="pro-footer">
+            <div class="footer-left-ref">
+                <div class="credit-pill-ref">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#10b981">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                    </svg>
+                    <span id="promo-count-value">...</span>
+                </div>
+                <div class="upgrade-text-ref">Upgrade 40% OFF 🚀</div>
+            </div>
+            <div class="footer-right-ref">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    id="footer-gift" title="Rewards" style="cursor: pointer;">
+                    <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path>
+                    <path d="M4 6v12c0 1.1.9 2 2 2h14v-4"></path>
+                    <path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path>
+                </svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    id="footer-heart" title="Feedback" style="cursor: pointer;">
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78z">
+                    </path>
+                </svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    id="footer-help" title="Help" style="cursor: pointer;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                </svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    id="footer-mail" title="Support" style="cursor: pointer;">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script src="sidepanel.js"></script>
+</body>
+
+</html>
